@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+
+<div class="scroll-container">
+  
+  <section id="cashflow" class="full-screen bg-light">
+    <div class="container">
+      <div class="left-panel">
+        <h2 class="section-title">1. 現金流與防護網體檢</h2>
+        <div class="input-grid">
+          <div class="input-group full-width"><label>目前年齡</label><input type="number" id="current-age" value="30" oninput="updateAllCalculations()"></div>
+          <div class="input-group full-width"><label>月收入 (元)</label><input type="number" id="val-income" value="60000" oninput="updateAllCalculations()"></div>
+          <div class="input-group"><label>必要開銷 (房租/食衣住行)</label><input type="number" id="val-living" value="20000" oninput="updateAllCalculations()"></div>
+          <div class="input-group"><label>想要開銷 (娛樂/購物)</label><input type="number" id="val-wants" value="10000" oninput="updateAllCalculations()"></div>
+          <div class="input-group"><label>儲蓄與投資 (目前每月)</label><input type="number" id="val-investing" value="10000" oninput="updateAllCalculations()"></div>
+          <div class="input-group"><label>保險負擔 (月攤提)</label><input type="number" id="val-insurance" value="2000" oninput="updateAllCalculations()"></div>
+        </div>
+        <div style="margin-top: 15px;">
+          <label>現有醫療保險涵蓋範圍 (可複選)：</label>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+            <label><input type="checkbox" id="check-surg" onchange="updateAllCalculations()"> 住院手術</label>
+            <label><input type="checkbox" id="check-real" onchange="updateAllCalculations()"> 實支實付</label>
+            <label><input type="checkbox" id="check-ill" onchange="updateAllCalculations()"> 重大傷病</label>
+            <label style="color:#e53e3e; font-weight:bold;"><input type="checkbox" id="check-unsure" onchange="updateAllCalculations()"> 不確定/忘記了</label>
+          </div>
+        </div>
+      </div>
+      <div class="right-panel">
+        <div class="chart-container"><canvas id="pieChart"></canvas></div>
+        <div class="analysis-box" id="cashflow-analysis"></div>
+        <button class="btn-outline" onclick="scrollToSection('deposit')">下一步：檢視閒置資產</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="deposit" class="full-screen">
+    <div class="container">
+      <div class="left-panel">
+        <h2 class="section-title">2. 閒置資產與隱形耗損</h2>
+        <div class="input-grid" style="background: #f8f9fa; padding: 25px; border-radius: 8px;">
+          <div class="input-grid" style="width: 100%; gap: 15px;">
+            <div class="input-group full-width"><label>銀行定存總額 (萬)</label><input type="number" id="deposit-total" value="300" oninput="updateAllCalculations()"></div>
+            <div class="input-group" style="flex: 1;"><label>平均年利率 (%)</label><input type="number" id="deposit-rate" value="1.5" step="0.1" oninput="updateAllCalculations()"></div>
+            <div class="input-group" style="flex: 1;"><label>預估年通膨率 (%)</label><input type="number" id="inflation-rate" value="1.75" step="0.05" oninput="updateAllCalculations()"></div>
+          </div>
+        </div>
+        <div style="margin-top: 20px; font-size: 0.95rem; color: #4a5568; line-height: 1.7; background: #edf2f7; padding: 18px; border-radius: 8px; border-left: 4px solid #1a365d;">
+          <strong>💡 為什麼利息會被扣二代健保與所得稅？</strong><br>
+          依據台灣稅法與健保法令，當單筆定存的<strong>年利息收入達 20,000 元（含）以上</strong>時，銀行將依法強制執行預扣所得稅 (10%) 與二代健保補充保費 (2.11%)。
+        </div>
+      </div>
+      <div class="right-panel">
+        <div class="analysis-box dark-box" style="background: #1a365d; padding: 35px 30px;">
+          <h3 style="color:#ffffff; border-bottom: 1px solid #4a5568; padding-bottom: 12px; font-weight: bold; font-size: 1.35rem; letter-spacing: 0.5px;">📄 閒置資產效益分析</h3>
+          <div class="ledger-section">
+            <div class="ledger-row"><span>表面利息收入</span><span id="dep-interest">+ 45,000</span></div>
+          </div>
+          <div class="ledger-section" style="margin-top: 15px;">
+            <div class="ledger-row"><span>預扣所得稅 (10%)</span><span id="dep-tax">- 4,500</span></div>
+            <div class="ledger-row"><span>補充保費 (2.11%)</span><span id="dep-health">- 950</span></div>
+            <div class="ledger-row"><span>購買力通膨耗損</span><span id="dep-inflation">- 52,500</span></div>
+          </div>
+          <div class="ledger-divider"></div>
+          <div class="ledger-row" style="align-items: center;">
+            <span style="font-size:1.15rem; color: #e2e8f0; font-weight: bold;">⚠️ 每年實質購買力變化</span> 
+            <strong id="dep-real-change" style="font-size:2.3rem; color:#fc8181; font-weight: 700;">- 12,950 元</strong>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="scrollToSection('debt')">下一步：債務與稅務</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="debt" class="full-screen bg-light">
+    <div class="container">
+      <div class="left-panel">
+        <h2 class="section-title">3. 債務結構與稅務雷達</h2>
+        <div class="input-grid">
+          <div class="input-group"><label>🏠 每月房貸支出</label><input type="number" id="debt-mortgage" value="0" oninput="updateAllCalculations()"></div>
+          <div class="input-group"><label>💳 每月信貸/卡費</label><input type="number" id="debt-bad" value="0" oninput="updateAllCalculations()"></div>
+        </div>
+        <div style="margin-top: 20px; padding: 15px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;">
+          <label><input type="checkbox" id="check-mortgage-interest" onchange="updateAllCalculations()"> <strong>我目前有繳納房貸利息 (解鎖節稅)</strong></label>
+        </div>
+      </div>
+      <div class="right-panel">
+        <div class="analysis-box">
+          <h3>📊 財務生命線 (DSR)</h3>
+          <div class="health-bar-bg"><div id="dsr-health-bar" class="health-bar-fill"></div></div>
+          <div style="display:flex; justify-content:space-between; margin-top:10px;"><span id="dsr-advice"></span><strong id="dsr-display">0%</strong></div>
+        </div>
+        <div class="analysis-box dark-box" id="tax-card" style="background:#2d3748; margin-top:15px;"></div>
+        <button class="btn-primary" onclick="scrollToSection('goal-selection')">下一步：設定核心目標</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="goal-selection" class="full-screen">
+    <div class="container" style="flex-direction: column; align-items: center; text-align: center;">
+      <h2 class="section-title" style="border-bottom: none; font-size: 2.5rem;">4. 確立您的核心目標</h2>
+      <div class="big-goal-grid">
+        <div class="big-goal-card" onclick="selectBigGoal('house', this)"><div class="goal-emoji">🏡</div><h3>想買房子</h3></div>
+        <div class="big-goal-card" onclick="selectBigGoal('family', this)"><div class="goal-emoji">👶</div><h3>想成家</h3></div>
+        <div class="big-goal-card" onclick="selectBigGoal('travel', this)"><div class="goal-emoji">✈️</div><h3>想旅遊</h3></div>
+        <div class="big-goal-card" onclick="selectBigGoal('retire', this)"><div class="goal-emoji">🏖️</div><h3>想退休</h3></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="calculator" class="full-screen bg-light">
+    <div class="container" style="flex-direction: column;">
+      <h2 class="section-title">5. 達成目標的複利路徑</h2>
+      
+      <div style="display:flex; gap:10px; margin-bottom:25px;">
+        <button class="btn-outline active" id="btn-tab-regular" onclick="switchMode('regular')">定期定額 (買未來)</button>
+        <button class="btn-outline" id="btn-tab-lumpsum" onclick="switchMode('lumpsum')">單筆躉繳 (買現金流)</button>
+      </div>
+      
+      <div class="balance-grid">
+        <div class="balance-card-wrapper">
+          <div id="mode-regular" style="width:100%;">
+            <label style="display:block; margin-bottom:12px; font-size:1.1rem; color:#1a365d; font-weight:bold;">定期定額參數設定：</label>
+            <div class="balanced-input-box">
+              <div class="input-group full-width"><label>目標總金額 (萬)</label><input type="number" id="target-amt" value="1500" oninput="updateAllCalculations()"></div>
+              <div class="input-group full-width" style="margin-top:15px;"><label>預計達成年齡 (歲)</label><input type="number" id="target-age" value="55" oninput="updateAllCalculations()"></div>
+            </div>
+          </div>
+          <div id="mode-lumpsum" style="display:none; width:100%;">
+            <label style="display:block; margin-bottom:12px; font-size:1.1rem; color:#1a365d; font-weight:bold;">單筆資金參數 (配息與單位精算)：</label>
+            <div class="balanced-input-box">
+              <div class="input-group full-width" style="margin-bottom:12px;"><label>單筆投入總額 (台幣)</label><input type="number" id="lump-amt" value="3000000" oninput="updateAllCalculations()"></div>
+              <div style="display:flex; gap:15px; width:100%;">
+                <div class="input-group" style="flex:1;"><label>當下匯率 (USD/TWD)</label><input type="number" id="lump-fx" value="32.5" step="0.1" oninput="updateAllCalculations()"></div>
+                <div class="input-group" style="flex:1;"><label>基金當前淨值 (USD)</label><input type="number" id="lump-nav" value="15.20" step="0.01" oninput="updateAllCalculations()"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="balance-card-wrapper">
+          <label style="display:block; margin-bottom:12px; font-size:1.1rem; color:#1a365d; font-weight:bold;">請選擇或設定預估年化配息/報酬率：</label>
+          <div class="risk-grid">
+            <div class="risk-card" onclick="selectRisk(8, this)">
+              <div class="risk-title">保守型 <span>8%</span></div>
+              <p>精選全球債券組合，穩健抵禦通膨</p>
+            </div>
+            <div class="risk-card active" onclick="selectRisk(12, this)">
+              <div class="risk-title">穩健型 <span>12%</span></div>
+              <p>多元資產配置，兼顧下檔防禦與增值</p>
+            </div>
+            <div class="risk-card" onclick="selectRisk(18, this)">
+              <div class="risk-title">積極型 <span>18%</span></div>
+              <p>聚焦科技趨勢與明星台股，放大獲利槓桿</p>
+            </div>
+          </div>
+          <div class="input-group" style="margin-top: 15px; width:100%;">
+            <label>✍️ 自訂年化報酬率/配息率 (%)</label>
+            <input type="number" id="target-rate" value="12" step="0.5" oninput="updateAllCalculations(); deactivateCards();">
+          </div>
+        </div>
+      </div>
+
+      <div class="analysis-box highlight-box" id="result-regular" style="width: 100%; text-align:center; padding:35px 20px; margin-top: 30px;">
+        <h3 style="color: #4a5568;">為達成目標，您每月需投入：</h3>
+        <h1 class="highlight-text" id="req-monthly" style="font-size: 3.8rem; color: #3182ce; margin: 10px 0;">---</h1>
+      </div>
+
+      <div class="analysis-box highlight-box" id="result-lumpsum" style="width: 100%; text-align:center; padding:35px 20px; margin-top: 30px; display: none;">
+        <h3 style="color: #1a365d; font-size: 1.5rem; margin-bottom: 20px;">真實配息金流精算 <span style="font-size:1rem; color:#718096; font-weight:normal;">(已扣除單筆前收5%費用)</span></h3>
+        <div style="display:flex; justify-content:center; gap:20px; flex-wrap:wrap; margin-bottom: 25px;">
+           <div style="background:#f8f9fa; padding:20px; border-radius:12px; border:1px solid #e2e8f0; min-width: 200px;">
+             <div style="color:#718096; font-size:0.95rem; margin-bottom:5px;">實際買入單位數</div>
+             <div id="out-units" style="font-size:2rem; color:#4a5568; font-weight:bold;">---</div>
+           </div>
+           <div style="background:#f8f9fa; padding:20px; border-radius:12px; border:1px solid #e2e8f0; min-width: 200px;">
+             <div style="color:#718096; font-size:0.95rem; margin-bottom:5px;">每月預估配息 (美金)</div>
+             <div id="out-usd-div" style="font-size:2rem; color:#3182ce; font-weight:bold;">---</div>
+           </div>
+           <div style="background:#ebf8ff; padding:20px; border-radius:12px; border:2px solid #3182ce; min-width: 220px; box-shadow: 0 4px 12px rgba(49,130,206,0.15);">
+             <div style="color:#2b6cb0; font-size:1rem; font-weight:bold; margin-bottom:5px;">保單預估月領 (台幣)</div>
+             <div id="out-twd-div" style="font-size:2.5rem; color:#3182ce; font-weight:bold;">---</div>
+           </div>
+        </div>
+
+        <div style="background: #fff5f5; border: 2px dashed #e53e3e; border-radius: 12px; padding: 25px; max-width: 750px; margin: 20px auto 0 auto; text-align: left;">
+          <h4 style="color:#c53030; margin:0 0 12px 0; font-size:1.2rem; display:flex; justify-content:space-between; align-items:center;">
+            <span>⚠️ 若改在自行購買相同配息標的 (如高股息ETF)</span>
+            <span style="background:#e53e3e; color:#fff; font-size:0.75rem; padding:3px 8px; border-radius:4px;">隱形失血雷達</span>
+          </h4>
+          <div class="ledger-row" style="color:#4a5568; font-size:1rem; padding:6px 0;"><span>二代健保補充保費 (單筆大於2000強制抽2.11%)</span><strong id="tax-lump-health" style="color:#e53e3e;">--</strong></div>
+          <div class="ledger-row" style="color:#4a5568; font-size:1rem; padding:6px 0;"><span>綜合所得稅耗損 (依最低階5%薪資合併課稅預估)</span><strong id="tax-lump-income" style="color:#e53e3e;">--</strong></div>
+          <div style="border-top:1px solid #fed7d7; margin:10px 0;"></div>
+          <div class="ledger-row" style="color:#2d3748; font-size:1.25rem; font-weight:bold;">
+            <span>每年無形被扒皮總金額：</span>
+            <span id="tax-lump-total" style="color:#e53e3e; font-size:1.4rem;">--</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; width: 100%; margin-top: 30px;">
+        <button class="btn-primary" onclick="scrollToSection('channel-comparison')">下一步：金融管道機制成本分析</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="channel-comparison" class="full-screen">
+    <div class="container" style="flex-direction: column; align-items: center; max-width: 1000px;">
+      <h2 class="section-title" style="border-bottom: none; margin-bottom: 40px;">6. 金融管道機制與隱藏成本分析</h2>
+      
+      <div class="channel-list-wrapper">
+        
+        <div class="channel-row">
+          <div class="channel-left bank-theme">
+            <div class="c-icon">🏦</div>
+            <div class="c-name">傳統銀行</div>
+          </div>
+          <div class="channel-right">
+            <ul class="c-bullet-list">
+              <li>收取申購<strong>手續費</strong>、<strong>轉換費</strong></li>
+              <li>每年無限遞增的<strong>信託管理費</strong>，等同於懲罰長期持有</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="channel-row">
+          <div class="channel-left platform-theme">
+            <div class="c-icon">💻</div>
+            <div class="c-name">網路平台</div>
+          </div>
+          <div class="channel-right">
+            <ul class="c-bullet-list">
+              <li>隱含費用容易<strong>被吃掉基金淨值</strong></li>
+              <li>缺乏紀律，<strong>無法有約束效果</strong>，震盪易追高殺低</li>
+              <li>國內標的配息必定有納入綜所稅的<strong>稅務問題</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="channel-row highlight-row">
+          <div class="channel-left policy-theme">
+            <div class="c-icon">🛡️</div>
+            <div class="c-name">保險公司</div>
+          </div>
+          <div class="channel-right">
+            <ul class="c-bullet-list">
+              <li>透明買斷的<strong>前收費用機制</strong></li>
+              <li>投資收益（資產撥回）<strong>不含在個人所得稅內</strong></li>
+              <li>帳戶內含有每年<strong>免費轉換次數</strong></li>
+              <li>強迫紀律，並具有<strong>強力儲蓄與防護功能</strong></li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+      <div style="text-align: center; width: 100%; margin-top: 40px;">
+        <button class="btn-primary" onclick="scrollToSection('timeline-section')">最後一步：解鎖您的人生黃金進度</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="timeline-section" class="full-screen bg-light">
+    <div class="container" style="flex-direction: column; align-items: center;">
+      <h2 class="section-title" style="border-bottom: none; margin-bottom: 20px; font-size: 2.3rem; text-align:center;">⌛ 您的生命進度與黃金資產期</h2>
+      <p style="color:#718096; margin-bottom: 50px; text-align:center; font-size:1.05rem;">時間在無聲倒數，亮起的燈泡即是您此時此刻在生命長河中的真實位階。</p>
+      
+      <div class="timeline-master-container">
+        
+        <div class="master-horizontal-line"></div>
+        
+        <div id="live-bulb" class="bulb-wrapper">
+          <div id="bulb-tooltip" class="bulb-tooltip-box">您目前在這裡！</div>
+          <div class="bulb-glow"></div>
+          <div class="bulb-icon">💡</div>
+        </div>
+
+        <div class="timeline-grid">
+          
+          <div class="t-col">
+            <div class="marker-span text-grow">25 - 45 歲</div>
+            <div class="vertical-stem-line bg-grow"></div>
+            <h1 class="stem-text text-grow">專注於事業成長</h1>
+          </div>
+          
+          <div class="t-col">
+            <div class="marker-span text-compound">45 - 60 歲</div>
+            <div class="vertical-stem-line bg-compound"></div>
+            <h1 class="stem-text text-compound">開始放大資產的效果</h1>
+          </div>
+          
+          <div class="t-col">
+            <div class="marker-span text-enjoy">60 歲之後</div>
+            <div class="vertical-stem-line bg-enjoy"></div>
+            <h1 class="stem-text text-enjoy">開始好好享受退休生活</h1>
+          </div>
+          
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>
